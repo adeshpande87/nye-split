@@ -413,7 +413,8 @@ let tab = "expenses", askedMe = false;
 
 function render(){
   const {ps, n, ex, bal, total, transfers, owedBy} = compute();
-  if (loaded && me && !state.people[me]) me = "";   // keep the stored id: data may be loading or mid-undo
+  const savedMe = localStorage.getItem(meKey) || "";
+  me = state.people[savedMe] ? savedMe : "";   // stored id is kept: data may be loading or mid-undo
   $("sTotal").textContent = money(total);
   if (me){ $("sShare").textContent = money(bal[me].owes); $("sShareLbl").textContent = "Your share"; }
   else   { $("sShare").textContent = n || "–"; $("sShareLbl").textContent = "People in the group"; }
@@ -549,7 +550,7 @@ async function delPerson(id){
   if (involvedIds().has(id)) return toast("They're part of an expense – edit or delete it first");
   const rec = state.people[id];
   try{
-    await store.del("people/"+id); if (me===id) setMe("");
+    await store.del("people/"+id);
     toast(rec.name + " removed", "Undo", () => store.put("people/"+id, rec).catch(e => toast(e.message)));
   }catch(e){ toast(e.message); }
 }
