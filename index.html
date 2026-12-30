@@ -69,6 +69,20 @@
   .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .transfer{font-weight:600}
   .transfer .arrow{color:var(--muted);font-weight:400;margin:0 4px}
+  .seg{display:flex;background:#e5e7eb;border-radius:10px;padding:3px}
+  .seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:8px;font:600 14px inherit;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .split-head{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+  .split-head button{border:0;background:none;color:var(--accent);font:600 13px inherit;padding:4px 0}
+  .split-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);margin:0;font-size:15px;font-weight:500;color:var(--ink)}
+  .split-row:first-of-type{border-top:0}
+  .split-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
+  .split-row .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+  .split-row .pv{color:var(--muted);font-size:14px;white-space:nowrap}
+  .split-row input.ex{width:110px;flex:none;text-align:right;padding:9px 10px}
+  .sum{font-size:13px;margin-top:8px;font-weight:600}
+  .sum.ok{color:var(--pos)}.sum.bad{color:var(--neg)}
+  .mine{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
   .toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:20}
 </style>
 </head>
@@ -115,6 +129,13 @@
     <input id="fAmount" inputmode="decimal" placeholder="0.00" required>
     <label for="fPayer">Paid by *</label>
     <select id="fPayer" required></select>
+    <label>Split</label>
+    <div class="seg" id="splitSeg">
+      <button type="button" data-m="equal" class="on">Equally</button>
+      <button type="button" data-m="exact">Exact amounts</button>
+    </div>
+    <div id="splitBox"></div>
+    <div class="sum" id="splitSum"></div>
     <label for="fDetails">Details (optional)</label>
     <textarea id="fDetails" maxlength="300" placeholder="Shop, what's included, receipt notes…"></textarea>
     <div class="err" id="expErr"></div>
@@ -240,18 +261,55 @@ const fmtTime = ts => new Date(ts).toLocaleString(undefined,{weekday:"short", ho
 let me = localStorage.getItem("nyesplit:me:"+GROUP) || "";
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2200); }
 
-/* Equal split among everyone currently in the group, exact to the cent. */
+/* Who owes what for one expense, exact to the cent.
+   No split field  = equal between everyone in the group (people added later included).
+   split.equal     = equal between the people ticked when it was logged.
+   split.exact     = fixed amounts per person, adding up to the total. */
+function owedFor(e, ps, k){
+  const out = {};
+  if (e.split?.mode === "exact" && e.split.shares){
+    for (const [pid, c] of Object.entries(e.split.shares)) out[pid] = (out[pid]||0) + c;
+    return out;
+  }
+  let list = ps;
+  if (e.split?.mode === "equal" && e.split.among){
+    const l = ps.filter(p => e.split.among[p.id]); if (l.length) list = l;
+  }
+  const n = list.length; if (!n) return out;
+  const share = Math.floor(e.amount / n), rem = e.amount - share*n;
+  // leftover cents rotate between people from one expense to the next
+  list.forEach((p, i) => out[p.id] = share + (((i - k) % n + n) % n < rem ? 1 : 0));
+  return out;
+}
+function splitLabel(e, n){
+  if (e.split?.mode === "exact") return `Exact amounts · ${Object.keys(e.split.shares||{}).length} people`;
+  if (e.split?.mode === "equal" && e.split.among){
+    const names = Object.keys(e.split.among).filter(id => state.people[id]).map(nameOf);
+    return "Split equally · " + (names.length <= 3 ? names.join(", ") : names.length + " people");
+  }
+  return `Split equally · everyone (${n})`;
+}
+/* People who can't be removed: they paid, or are named in a custom split. */
+function involvedIds(){
+  const s = new Set();
+  expenses().forEach(e => {
+    s.add(e.payer);
+    Object.keys(e.split?.among || {}).forEach(id => s.add(id));
+    Object.keys(e.split?.shares || {}).forEach(id => s.add(id));
+  });
+  return s;
+}
+
 function compute(){
   const ps = people(), n = ps.length, ex = expenses();
   const bal = {}; ps.forEach(p => bal[p.id] = {paid:0, owes:0});
+  const owedBy = {};
   let total = 0;
   ex.slice().reverse().forEach((e, k) => {
     total += e.amount;
     if (bal[e.payer]) bal[e.payer].paid += e.amount;
-    if (!n) return;
-    const share = Math.floor(e.amount / n), rem = e.amount - share*n;
-    // leftover cents rotate between people from one expense to the next
-    ps.forEach((p, i) => { bal[p.id].owes += share + (((i - k) % n + n) % n < rem ? 1 : 0); });
+    owedBy[e.id] = owedFor(e, ps, k);
+    for (const [pid, c] of Object.entries(owedBy[e.id])) if (bal[pid]) bal[pid].owes += c;
   });
   ps.forEach(p => bal[p.id].net = bal[p.id].paid - bal[p.id].owes);
   // settle up: largest debtor pays largest creditor
@@ -264,18 +322,18 @@ function compute(){
     debt[i].v -= x; cred[j].v -= x;
     if (!debt[i].v) i++; if (!cred[j].v) j++;
   }
-  return {ps, n, ex, bal, total, transfers};
+  return {ps, n, ex, bal, total, transfers, owedBy};
 }
 
 /* ---------------- render ---------------- */
 let tab = "expenses", pendingDelete = null;
 
 function render(){
-  const {ps, n, ex, bal, total, transfers} = compute();
+  const {ps, n, ex, bal, total, transfers, owedBy} = compute();
   if (me && !state.people[me]) { me = ""; }
   $("sTotal").textContent = money(total);
-  $("sShare").textContent = n ? money(Math.round(total/n)) : "–";
-  $("sShareLbl").textContent = n ? `Per person · ${n} people` : "Per person";
+  if (me){ $("sShare").textContent = money(bal[me].owes); $("sShareLbl").textContent = "Your share"; }
+  else   { $("sShare").textContent = n || "–"; $("sShareLbl").textContent = "People in the group"; }
   $("meLine").innerHTML = ps.length
     ? (me ? `You are <b>${esc(nameOf(me))}</b> · <button id="meBtn">change</button>`
           : `<button id="meBtn">Tap to pick who you are</button>`) : "";
@@ -294,10 +352,12 @@ function render(){
         <div class="grow" onclick="openExpense('${e.id}')">
           <div class="title">${esc(e.desc)}</div>
           <div class="sub">${esc(nameOf(e.payer))} paid · ${fmtTime(e.ts)}</div>
+          <div class="sub">${esc(splitLabel(e, n))}</div>
           ${e.details ? `<div class="sub">${esc(e.details)}</div>` : ""}
         </div>
         <div>
           <div class="amt">${money(e.amount)}</div>
+          ${me ? `<div class="mine">${owedBy[e.id][me] ? "your share " + money(owedBy[e.id][me]) : "not in this one"}</div>` : ""}
           <button class="icon danger ${pendingDelete===e.id?'confirm':''}" onclick="delExpense('${e.id}')">${pendingDelete===e.id?'Tap to confirm':'Delete'}</button>
         </div>
       </div>`).join("") + `</div><div class="note" style="text-align:center">Tap an expense to edit it.</div>`;
@@ -320,7 +380,7 @@ function render(){
           <div class="sub">Paid ${money(x.paid)} · Share ${money(x.owes)}</div></div>
         <div class="amt ${x.net>0?'pos':x.net<0?'neg':''}">${x.net>0?'gets back ':x.net<0?'owes ':''}${money(Math.abs(x.net))}</div>
       </div>`; }).join("");
-    b += `</div><div class="note">Every expense is split equally between all ${n} people in the group. If someone is added later, all expenses are re-split to include them.</div>`;
+    b += `</div><div class="note">Each expense is split the way it was logged. Expenses split equally between "everyone" also include people added later.</div>`;
     $("tab-balances").innerHTML = b;
   }
 
@@ -331,15 +391,16 @@ function render(){
         <button class="btn" type="submit">Add</button>
       </form><div class="err" id="pErr"></div></div>`;
   if (ps.length){
+    const inv = involvedIds();
     pp += `<div class="card">` + ps.map(p => {
-      const paid = bal[p.id].paid > 0;
+      const paid = inv.has(p.id);
       return `<div class="row"><div class="avatar">${esc(initials(p.name))}</div>
         <div class="grow"><div class="title">${esc(p.name)}${p.id===me?" (you)":""}</div>
-        ${paid?`<div class="sub">Paid for something, so can't be removed</div>`:""}</div>
+        ${paid?`<div class="sub">Part of an expense, so can't be removed</div>`:""}</div>
         ${paid?"":`<button class="icon danger ${pendingDelete===p.id?'confirm':''}" onclick="delPerson('${p.id}')">${pendingDelete===p.id?'Tap to confirm':'Remove'}</button>`}
       </div>`; }).join("") + `</div>`;
   }
-  pp += `<div class="note">Add everyone before the party. Each expense is split equally between everyone on this list.</div>
+  pp += `<div class="note">Add everyone before the party. By default an expense is split equally between everyone on this list; you can pick people or exact amounts when logging it.</div>
     <button class="btn ghost" style="margin-top:14px" onclick="shareLink()">Share this app with the group</button>`;
   $("tab-people").innerHTML = pp;
   $("addPerson").onsubmit = addPerson;
@@ -374,7 +435,7 @@ function armDelete(id){
 async function delPerson(id){
   if (!armDelete(id)) return;
   pendingDelete = null;
-  if (expenses().some(e => e.payer === id)){ toast("They paid for something – delete that expense first"); render(); return; }
+  if (involvedIds().has(id)){ toast("They're part of an expense – edit or delete it first"); render(); return; }
   try{ await store.del("people/"+id); if (me===id){ me=""; localStorage.removeItem("nyesplit:me:"+GROUP);} toast("Removed"); }
   catch(e){ toast(e.message); }
 }
@@ -390,16 +451,87 @@ function openExpense(id){
   editing = id || null;
   const e = id ? state.expenses[id] : null;
   $("expTitle").textContent = e ? "Edit expense" : "Add expense";
-  $("expSplitNote").textContent = `Split equally between all ${ps.length} people.`;
+  $("expSplitNote").textContent = "";
+  splitMode = e?.split?.mode === "exact" ? "exact" : "equal";
+  sel = new Set(e?.split?.mode === "equal" && e.split.among
+        ? Object.keys(e.split.among).filter(id => state.people[id]) : ps.map(p => p.id));
+  exactVals = {};
+  if (e?.split?.mode === "exact") for (const [pid, c] of Object.entries(e.split.shares||{})) exactVals[pid] = (c/100).toFixed(2);
+  renderSplit();
   $("fDesc").value = e?.desc || "";
   $("fAmount").value = e ? (e.amount/100).toFixed(2) : "";
   $("fDetails").value = e?.details || "";
   $("fPayer").innerHTML = `<option value="">Choose…</option>` + ps.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   $("fPayer").value = e?.payer || me || "";
   $("expErr").textContent = "";
+  updateSplitSum();
   $("expSheet").classList.add("open");
   if (!e) setTimeout(()=>$("fDesc").focus(), 60);
 }
+let splitMode = "equal", sel = new Set(), exactVals = {};
+const parseShare = s => (s === undefined || String(s).trim() === "" || /^0+([.,]0*)?$/.test(String(s).trim())) ? 0 : parseAmount(s);
+
+function renderSplit(){
+  const ps = people();
+  document.querySelectorAll("#splitSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === splitMode));
+  let h = "";
+  if (splitMode === "equal"){
+    const all = sel.size === ps.length;
+    h = `<div class="split-head"><span>Who's in on this?</span>
+         <button type="button" id="selAll">${all ? "Untick all" : "Tick everyone"}</button></div>` +
+      ps.map(p => `<label class="split-row"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?"checked":""}>
+        <span class="nm">${esc(p.name)}</span><span class="pv" data-pv="${p.id}"></span></label>`).join("");
+  } else {
+    h = `<div class="split-head"><span>How much does each person owe?</span>
+         <button type="button" id="fillRest">Split the rest equally</button></div>` +
+      ps.map(p => `<div class="split-row"><span class="nm">${esc(p.name)}</span>
+        <input class="ex" inputmode="decimal" placeholder="0.00" data-id="${p.id}" value="${esc(exactVals[p.id]||"")}"></div>`).join("");
+  }
+  $("splitBox").innerHTML = h;
+  $("splitBox").querySelectorAll("input[type=checkbox]").forEach(c => c.onchange = () => {
+    c.checked ? sel.add(c.dataset.id) : sel.delete(c.dataset.id); renderSplit();
+  });
+  $("splitBox").querySelectorAll("input.ex").forEach(i => i.oninput = () => { exactVals[i.dataset.id] = i.value; updateSplitSum(); });
+  const sa = $("selAll"); if (sa) sa.onclick = () => { sel = sel.size === ps.length ? new Set() : new Set(ps.map(p => p.id)); renderSplit(); };
+  const fr = $("fillRest"); if (fr) fr.onclick = fillRest;
+  updateSplitSum();
+}
+
+/* Shares the amount not yet assigned equally between the people with no amount yet. */
+function fillRest(){
+  const amount = parseAmount($("fAmount").value);
+  if (amount === null){ $("expErr").textContent = "Enter the total amount first."; return; }
+  const ps = people(); let used = 0; const empty = [];
+  for (const p of ps){ const c = parseShare(exactVals[p.id]); if (c) used += c; else empty.push(p); }
+  const rest = amount - used;
+  if (rest <= 0 || !empty.length){ $("expErr").textContent = rest < 0 ? "The amounts are already more than the total." : "Nothing left to split."; return; }
+  const share = Math.floor(rest / empty.length); let rem = rest - share*empty.length;
+  empty.forEach(p => { exactVals[p.id] = ((share + (rem-- > 0 ? 1 : 0))/100).toFixed(2); });
+  $("expErr").textContent = ""; renderSplit();
+}
+
+function updateSplitSum(){
+  const amount = parseAmount($("fAmount").value) || 0, ps = people(), out = $("splitSum");
+  if (splitMode === "equal"){
+    const n = sel.size;
+    ps.forEach(p => { const s = $("splitBox").querySelector(`[data-pv="${p.id}"]`);
+      if (s) s.textContent = sel.has(p.id) && amount ? money(Math.round(amount / n)) : ""; });
+    out.className = "sum " + (n ? "ok" : "bad");
+    out.textContent = n ? `${n} of ${ps.length} people · ${amount ? money(Math.round(amount/n)) + " each" : "equal shares"}`
+                        : "Tick at least one person.";
+  } else {
+    let sum = 0, bad = false;
+    ps.forEach(p => { const c = parseShare(exactVals[p.id]); if (c === null) bad = true; else sum += c; });
+    const left = amount - sum;
+    if (bad){ out.className = "sum bad"; out.textContent = "One of the amounts isn't a valid number."; }
+    else if (!amount){ out.className = "sum"; out.textContent = `Assigned ${money(sum)}`; }
+    else if (left === 0){ out.className = "sum ok"; out.textContent = `✓ ${money(sum)} of ${money(amount)} assigned`; }
+    else { out.className = "sum bad"; out.textContent = left > 0 ? `${money(left)} still to assign (of ${money(amount)})` : `${money(-left)} too much (total is ${money(amount)})`; }
+  }
+}
+document.querySelectorAll("#splitSeg button").forEach(b => b.onclick = () => { splitMode = b.dataset.m; $("expErr").textContent = ""; renderSplit(); });
+$("fAmount").addEventListener("input", updateSplitSum);
+
 function closeExpense(){ $("expSheet").classList.remove("open"); editing = null; }
 $("fab").onclick = () => openExpense();
 $("expCancel").onclick = closeExpense;
@@ -410,8 +542,26 @@ $("expForm").onsubmit = async ev => {
   if (!desc) return $("expErr").textContent = "Add a short description.";
   if (amount === null) return $("expErr").textContent = "Enter a valid amount, e.g. 24.50";
   if (!payer) return $("expErr").textContent = "Choose who paid.";
+  const ps = people();
+  let split = null;
+  if (splitMode === "equal"){
+    const chosen = ps.filter(p => sel.has(p.id));
+    if (!chosen.length) return $("expErr").textContent = "Tick at least one person to split with.";
+    if (chosen.length < ps.length) split = {mode:"equal", among: Object.fromEntries(chosen.map(p => [p.id, true]))};
+  } else {
+    const shares = {}; let sum = 0;
+    for (const p of ps){
+      const c = parseShare(exactVals[p.id]);
+      if (c === null) return $("expErr").textContent = `Check the amount for ${p.name}.`;
+      if (c > 0){ shares[p.id] = c; sum += c; }
+    }
+    if (!sum) return $("expErr").textContent = "Enter at least one person's amount.";
+    if (sum !== amount) return $("expErr").textContent = `The amounts add up to ${money(sum)}, but the expense is ${money(amount)}.`;
+    split = {mode:"exact", shares};
+  }
   const old = editing ? state.expenses[editing] : null;
   const rec = {desc, amount, payer, details: $("fDetails").value.trim(), ts: old?.ts || Date.now()};
+  if (split) rec.split = split;
   $("expSave").disabled = true;
   try{
     await store.put("expenses/"+(editing || newId()), rec);
