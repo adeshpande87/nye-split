@@ -413,7 +413,7 @@ let tab = "expenses", askedMe = false;
 
 function render(){
   const {ps, n, ex, bal, total, transfers, owedBy} = compute();
-  if (me && !state.people[me]) setMe("");
+  if (loaded && me && !state.people[me]) me = "";   // keep the stored id: data may be loading or mid-undo
   $("sTotal").textContent = money(total);
   if (me){ $("sShare").textContent = money(bal[me].owes); $("sShareLbl").textContent = "Your share"; }
   else   { $("sShare").textContent = n || "–"; $("sShareLbl").textContent = "People in the group"; }
@@ -473,7 +473,7 @@ function render(){
       const key = "s"+t.from+t.to;
       return `<div class="row"><div class="grow transfer"><b>${esc(nameOf(t.from))}</b><span class="arrow">pays →</span><b>${esc(nameOf(t.to))}</b>
         <div class="amt" style="text-align:left;margin-top:2px">${money(t.amount)}</div></div>
-        <button class="small ${armedKey===key?'confirm':'primary'}" onclick="markPaid('${t.from}','${t.to}',${t.amount})">${armedKey===key?'Confirm paid':'Mark paid'}</button></div>`; }).join("")
+        <button class="small ${armedKey===key?'confirm':'primary'}" ${paying.has(key)?'disabled':''} onclick="markPaid('${t.from}','${t.to}',${t.amount})">${paying.has(key)?'Saving…':armedKey===key?'Confirm paid':'Mark paid'}</button></div>`; }).join("")
       : `<div class="row"><div class="grow">🎉 Everyone is square</div></div>`;
     b += `</div><div class="note">"Mark paid" once the money has actually been sent. It shows in the expense list and can be undone.</div>`;
     b += `<div class="section"><span>Everyone</span></div><div class="card">`;
@@ -511,7 +511,14 @@ function render(){
 
   $("fab").style.display = (ps.length && tab !== "people") ? "" : "none";
 
-  if (loaded && !me && ps.length >= 2 && !askedMe && !document.querySelector(".sheet-bg.open")){ askedMe = true; setTimeout(openMe, 400); }
+  if (loaded && !me && ps.length >= 2 && !askedMe && tab !== "people" && !document.querySelector(".sheet-bg.open")){
+    askedMe = true;
+    setTimeout(() => {
+      if (me) return;
+      if (tab === "people" || document.querySelector(".sheet-bg.open")){ askedMe = false; return; }   // ask on a later render
+      openMe();
+    }, 400);
+  }
 }
 
 function switchTab(t){
@@ -548,12 +555,16 @@ async function delPerson(id){
 }
 
 /* ---------------- settle actions ---------------- */
+const paying = new Set();
 async function markPaid(from, to, amount){
-  if (!armed("s"+from+to)) return;
+  const key = "s"+from+to;
+  if (paying.has(key) || !armed(key)) return;
+  paying.add(key); render(); toast("Saving…");   // no second tap while the save is in flight
   const rec = {desc:"Settle up", amount, payer:from, kind:"settle", split:{mode:"exact", shares:{[to]:amount}}, ts:Date.now()};
   if (me) rec.by = me;
   try{ await store.put("expenses/"+newId(), rec); buzz(); toast(`${nameOf(from)} → ${nameOf(to)} marked as paid`); }
   catch(e){ toast(e.message); }
+  finally{ paying.delete(key); render(); }
 }
 async function undoSettle(id){
   if (!armed("u"+id)) return;
