@@ -5,17 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="31st Split">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>">
 <title>31st Night Split</title>
 <style>
   :root{
     --bg:#f5f6f8; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
-    --accent:#0f766e; --accent-ink:#fff; --pos:#047857; --neg:#b91c1c; --warn:#92400e;
+    --accent:#0f766e; --accent-soft:#ccfbf1; --pos:#047857; --neg:#b91c1c; --warn:#92400e;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
   html,body{margin:0;background:var(--bg);color:var(--ink);
     font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  .wrap{max-width:560px;margin:0 auto;padding:0 14px calc(96px + env(safe-area-inset-bottom))}
-  header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 18px}
+  button{cursor:pointer;font-family:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px calc(100px + env(safe-area-inset-bottom))}
+  header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 16px}
   header .wrap{padding-bottom:0}
   .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
   h1{font-size:19px;margin:0;font-weight:700}
@@ -30,50 +34,70 @@
   .me button{background:none;border:0;color:#5eead4;font:inherit;padding:0;text-decoration:underline}
   .demo{background:#fef3c7;color:var(--warn);font-size:13px;padding:8px 12px;border-radius:10px;margin:12px 0 0}
   nav{display:flex;background:#e5e7eb;border-radius:12px;padding:4px;margin:14px 0}
-  nav button{flex:1;border:0;background:none;padding:9px 0;border-radius:9px;font:600 14px inherit;color:var(--muted)}
+  nav button{flex:1;border:0;background:none;padding:9px 0;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
   nav button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-  .card{background:var(--card);border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
+  .card{background:var(--card);border-radius:14px;border:1px solid var(--line);margin-bottom:10px;overflow:hidden}
   .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
   .row:first-child{border-top:0}
+  .row.tap:active{background:#f9fafb}
   .grow{flex:1;min-width:0}
   .title{font-weight:600;overflow-wrap:anywhere}
   .sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
   .amt{font-weight:700;white-space:nowrap;text-align:right}
   .pos{color:var(--pos)}.neg{color:var(--neg)}
   .empty{text-align:center;color:var(--muted);padding:28px 16px}
-  .section{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 4px 8px;font-weight:700}
-  .avatar{width:34px;height:34px;border-radius:50%;background:#ccfbf1;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
-  .icon{border:0;background:none;color:var(--muted);font-size:13px;padding:6px 8px;border-radius:8px}
-  .icon.danger{color:var(--neg)}
-  .icon.confirm{background:var(--neg);color:#fff}
+  .section{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 4px 8px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .section button{border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:0}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .ico{width:42px;height:42px;border-radius:12px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
+  .ico.settle{background:#ecfdf5}
+  .mine{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+  .mine.inv{color:var(--accent);font-weight:600}
+  .small{border:0;background:#eef2f7;color:var(--ink);font-size:13px;font-weight:600;padding:7px 11px;border-radius:9px;white-space:nowrap}
+  .small.primary{background:var(--accent);color:#fff}
+  .small.danger{color:var(--neg)}
+  .small.confirm{background:var(--neg);color:#fff}
+  .mecard{padding:14px;display:flex;gap:12px;align-items:center}
+  .mecard .big{font-size:20px;font-weight:800}
   .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
-    background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:15px 26px;
-    font:700 16px inherit;box-shadow:0 6px 18px rgba(15,118,110,.35);white-space:nowrap}
-  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:700 16px inherit;background:var(--accent);color:#fff}
+    background:var(--accent);color:#fff;border:0;border-radius:999px;padding:15px 28px;
+    font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(15,118,110,.35);white-space:nowrap;z-index:5}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:16px;background:var(--accent);color:#fff}
   .btn.ghost{background:#eef2f7;color:var(--ink)}
-  .btn:disabled{opacity:.5}
-  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
-  input,select,textarea{width:100%;font:16px inherit;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:var(--ink)}
-  textarea{resize:vertical;min-height:64px}
+  .btn.danger{background:#fee2e2;color:var(--neg)}
+  .btn:disabled{opacity:.55}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
+  input,select,textarea{width:100%;font-size:16px;font-family:inherit;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:60px}
   input:focus,select:focus,textarea:focus{outline:2px solid #5eead4;border-color:var(--accent)}
-  .inline{display:flex;gap:8px}.inline input{flex:1}.inline .btn{width:auto;padding:0 18px}
+  .amtwrap{display:flex;align-items:center;border:1px solid #d1d5db;border-radius:12px;padding:0 14px;background:#fff}
+  .amtwrap:focus-within{outline:2px solid #5eead4;border-color:var(--accent)}
+  .amtwrap span{font-size:26px;font-weight:700;color:var(--muted)}
+  .amtwrap input{border:0;outline:0;font-size:30px;font-weight:800;padding:10px 8px}
+  .amtwrap input:focus{outline:0}
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:7px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:66px;font-size:11px;font-weight:600;color:var(--muted)}
+  .cat i{font-style:normal;font-size:22px}
+  .cat.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .descwrap{display:flex;align-items:center;gap:8px}
+  .descwrap .ico{width:46px;height:46px}
   .note{font-size:13px;color:var(--muted);margin-top:8px}
-  .err{color:var(--neg);font-size:13px;margin-top:8px;min-height:1em}
+  .err{color:var(--neg);font-size:13px;margin-top:8px;min-height:1em;font-weight:600}
   .sheet-bg{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
   .sheet-bg.open{display:flex}
-  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
-  .sheet h2{margin:0 0 4px;font-size:18px}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto}
+  .sheet h2{margin:0;font-size:18px}
   .sheet .actions{display:flex;gap:10px;margin-top:18px}.sheet .actions .btn{flex:1}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:9px 14px;font:600 15px inherit;color:var(--ink)}
+  .sheet .actions .btn.danger{flex:0 0 auto;width:auto;padding:14px 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:10px 15px;font-weight:600;font-size:15px;color:var(--ink)}
   .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .transfer{font-weight:600}
-  .transfer .arrow{color:var(--muted);font-weight:400;margin:0 4px}
   .seg{display:flex;background:#e5e7eb;border-radius:10px;padding:3px}
-  .seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:8px;font:600 14px inherit;color:var(--muted)}
+  .seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
   .split-head{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
-  .split-head button{border:0;background:none;color:var(--accent);font:600 13px inherit;padding:4px 0}
+  .split-head button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:4px 0}
   .split-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);margin:0;font-size:15px;font-weight:500;color:var(--ink)}
   .split-row:first-of-type{border-top:0}
   .split-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
@@ -82,8 +106,11 @@
   .split-row input.ex{width:110px;flex:none;text-align:right;padding:9px 10px}
   .sum{font-size:13px;margin-top:8px;font-weight:600}
   .sum.ok{color:var(--pos)}.sum.bad{color:var(--neg)}
-  .mine{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
-  .toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:20}
+  .transfer .arrow{color:var(--muted);font-weight:400;margin:0 4px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:12px;font-size:14px;display:none;z-index:30;align-items:center;gap:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
+  .toast.show{display:flex}
+  .toast button{border:0;background:none;color:#5eead4;font-weight:800;font-size:14px;padding:4px 6px}
+  .tip{background:#eef2ff;color:#3730a3;font-size:13px;padding:10px 12px;border-radius:10px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -91,26 +118,24 @@
 <header>
   <div class="wrap">
     <div class="top">
-      <h1 id="groupName">31st Night Split 🎉</h1>
+      <h1>31st Night Split 🎉</h1>
       <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">Connecting…</span></div>
     </div>
     <div class="stats">
       <div class="stat"><b id="sTotal">–</b><span>Total spent</span></div>
-      <div class="stat"><b id="sShare">–</b><span id="sShareLbl">Per person</span></div>
+      <div class="stat"><b id="sShare">–</b><span id="sShareLbl">People</span></div>
     </div>
     <div class="me" id="meLine"></div>
   </div>
 </header>
 
 <div class="wrap">
-  <div class="demo" id="demoBanner" style="display:none">Demo mode: data is saved on this phone only. Connect the shared database before you send the link.</div>
-
+  <div class="demo" id="demoBanner" style="display:none">Demo mode: data is saved on this phone only.</div>
   <nav>
     <button data-tab="expenses" class="on">Expenses</button>
     <button data-tab="balances">Balances</button>
     <button data-tab="people">People</button>
   </nav>
-
   <section id="tab-expenses"></section>
   <section id="tab-balances" hidden></section>
   <section id="tab-people" hidden></section>
@@ -120,15 +145,16 @@
 
 <!-- Add / edit expense -->
 <div class="sheet-bg" id="expSheet">
-  <form class="sheet" id="expForm" autocomplete="off">
+  <form class="sheet" id="expForm" autocomplete="off" novalidate>
     <h2 id="expTitle">Add expense</h2>
-    <div class="note" id="expSplitNote"></div>
-    <label for="fDesc">What was it for? *</label>
-    <input id="fDesc" maxlength="80" placeholder="e.g. Drinks, Pizza, Taxi" required>
     <label for="fAmount">Amount *</label>
-    <input id="fAmount" inputmode="decimal" placeholder="0.00" required>
+    <div class="amtwrap"><span id="curSym"></span><input id="fAmount" inputmode="decimal" placeholder="0.00"></div>
+    <label for="fDesc">What was it for? *</label>
+    <div class="cats" id="cats"></div>
+    <div class="descwrap"><div class="ico" id="descIco">💸</div>
+      <input id="fDesc" maxlength="80" placeholder="e.g. Champagne from Rewe"></div>
     <label for="fPayer">Paid by *</label>
-    <select id="fPayer" required></select>
+    <select id="fPayer"></select>
     <label>Split</label>
     <div class="seg" id="splitSeg">
       <button type="button" data-m="equal" class="on">Equally</button>
@@ -140,6 +166,7 @@
     <textarea id="fDetails" maxlength="300" placeholder="Shop, what's included, receipt notes…"></textarea>
     <div class="err" id="expErr"></div>
     <div class="actions">
+      <button type="button" class="btn danger" id="expDelete" hidden>Delete</button>
       <button type="button" class="btn ghost" id="expCancel">Cancel</button>
       <button type="submit" class="btn" id="expSave">Save</button>
     </div>
@@ -150,44 +177,71 @@
 <div class="sheet-bg" id="meSheet">
   <div class="sheet">
     <h2>Who are you?</h2>
-    <div class="note">So the app can fill in "Paid by" for you. You can change it any time.</div>
+    <div class="note">The app then fills in "Paid by" for you and shows what you owe. You can change it any time.</div>
     <div class="chips" id="meChips"></div>
-    <div class="actions"><button class="btn ghost" id="meClose">Close</button></div>
+    <div class="actions"><button class="btn ghost" id="meClose">Not now</button></div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 
 <script>
 /* =====================================================================
-   SETUP — paste your Firebase Realtime Database URL between the quotes.
-   Example: "https://nye-split-abc12-default-rtdb.europe-west1.firebasedatabase.app"
-   Leave it empty to run in demo mode (data stays on one phone).
+   SETUP
    ===================================================================== */
 const DB_URL = "https://waitzstrasse-splitswise-default-rtdb.europe-west1.firebasedatabase.app";
-const CURRENCY = "€";          // e.g. "₹", "$", "£"
+const CURRENCY = "€";
 /* The group key is NOT in this file: it comes from the part of the link after "#",
    which browsers never send to the web server. No key, no access. */
 const GROUP_KEY = decodeURIComponent(location.hash.slice(1)).replace(/[^A-Za-z0-9_-]/g, "");
 const GROUP = "groups/" + GROUP_KEY;
 window.addEventListener("hashchange", () => location.reload());
 
+/* Item catalog: quick-pick chips + automatic icon from the description. */
+const CATALOG = [
+  {ico:"🍾", label:"Drinks",      kw:["drink","wine","champagne","prosecco","sekt","vodka","rum","gin","whisk","tequila","alcohol","liquor","cocktail","bar ","shots","aperol","jäger","jager"]},
+  {ico:"🍺", label:"Beer",        kw:["beer","bier","kasten","crate","pils","lager"]},
+  {ico:"🍕", label:"Food",        kw:["food","pizza","dinner","lunch","burger","kebab","döner","doner","sushi","takeaway","take away","delivery","lieferando","wolt","restaurant","meal","bbq","grill","raclette","fondue"]},
+  {ico:"🍿", label:"Snacks",      kw:["snack","chips","crisps","nuts","popcorn","chocolate","sweets","candy","pretzel","dip"]},
+  {ico:"🥤", label:"Soft drinks", kw:["soda","cola","coke","juice","water","mixer","tonic","red bull","redbull","softdrink","soft drink","sprite","fanta","club mate","mate"]},
+  {ico:"🧊", label:"Ice",         kw:["ice","eiswürfel","eiswuerfel"]},
+  {ico:"🎂", label:"Cake",        kw:["cake","dessert","kuchen","bakery","bäcker","pastry"]},
+  {ico:"🎆", label:"Fireworks",   kw:["firework","feuerwerk","rocket","rakete","sparkler","böller","boller","wunderkerze"]},
+  {ico:"🎈", label:"Decor",       kw:["decor","deko","balloon","confetti","party hat","garland","candle","lights","banner"]},
+  {ico:"🍽️", label:"Tableware",   kw:["plate","cups","cup","napkin","cutlery","glasses","tableware","straw","foil","trash bag"]},
+  {ico:"🎵", label:"Music",       kw:["music","dj","speaker","spotify","karaoke"]},
+  {ico:"🏠", label:"Venue",       kw:["venue","rent","airbnb","room","club","entry","eintritt","cover","booking","hall"]},
+  {ico:"🚕", label:"Taxi",        kw:["taxi","uber","bolt","cab","freenow","free now","ride"]},
+  {ico:"🚆", label:"Transport",   kw:["train","bvg","bus","ubahn","u-bahn","sbahn","s-bahn","transport","fuel","petrol","parking"]},
+  {ico:"🎁", label:"Gifts",       kw:["gift","present","geschenk"]},
+  {ico:"🛒", label:"Groceries",   kw:["grocer","supermarket","rewe","edeka","lidl","aldi","kaufland","netto","penny","spät","spaet","späti","market","shopping"]},
+  {ico:"💸", label:"Other",       kw:[]}
+];
+const OTHER_ICON = "💸";
+function guessIcon(desc){
+  const d = String(desc||"").toLowerCase();
+  // keyword must start a word, so "juice" doesn't count as "ice"
+  const hit = k => new RegExp("(^|[^a-zäöüß])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(d);
+  for (const c of CATALOG) if (c.kw.some(hit)) return c.ico;
+  return OTHER_ICON;
+}
+
 /* ---------------- storage layer ---------------- */
 const base = DB_URL.replace(/\/+$/,"");
 const LIVE = !!base;
-let state = {people:{}, expenses:{}};
-let listeners = [];
+let state = {people:{}, expenses:{}}, loaded = false;
+const listeners = [];
 const emit = () => listeners.forEach(f => f());
 
 function setSync(kind, text){
   document.getElementById("syncDot").className = "dot " + (kind||"");
   document.getElementById("syncText").textContent = text;
 }
-
 function applyAt(path, data, merge){
   const parts = path.split("/").filter(Boolean);
   if (!parts.length){
     if (merge) Object.assign(state, data||{}); else state = data || {};
+    loaded = true;
   } else {
     let node = state;
     for (let i=0;i<parts.length-1;i++){ node[parts[i]] = node[parts[i]] || {}; node = node[parts[i]]; }
@@ -197,18 +251,17 @@ function applyAt(path, data, merge){
   }
   state.people = state.people || {}; state.expenses = state.expenses || {};
 }
-
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 
 const store = LIVE ? {
   async put(path, val){
     const r = await fetch(`${base}/${GROUP}/${path}.json`, {method:"PUT", body:JSON.stringify(val)});
-    if (!r.ok) throw new Error("Save failed ("+r.status+")");
+    if (!r.ok) throw new Error("Couldn't save (" + r.status + ")");
     applyAt(path, val); emit();
   },
   async del(path){
     const r = await fetch(`${base}/${GROUP}/${path}.json`, {method:"DELETE"});
-    if (!r.ok) throw new Error("Delete failed ("+r.status+")");
+    if (!r.ok) throw new Error("Couldn't delete (" + r.status + ")");
     applyAt(path, null); emit();
   },
   start(){
@@ -216,7 +269,7 @@ const store = LIVE ? {
     const poll = async () => {
       try{
         const r = await fetch(`${base}/${GROUP}.json`); if (!r.ok) throw 0;
-        state = (await r.json()) || {}; applyAt("", state); setSync("ok","Live"); emit();
+        applyAt("", await r.json()); setSync("ok","Live"); emit();
       }catch(e){ setSync("bad","Offline – retrying"); }
     };
     try{
@@ -233,8 +286,8 @@ const store = LIVE ? {
   async put(path, val){ applyAt(path, val); this.save(); emit(); },
   async del(path){ applyAt(path, null); this.save(); emit(); },
   start(){
-    try{ applyAt("", JSON.parse(localStorage.getItem(this.key)) || {}); }catch(e){ applyAt("", {}); }
-    setSync("", "Demo mode"); document.getElementById("demoBanner").style.display = "block"; emit();
+    let d = {}; try{ d = JSON.parse(localStorage.getItem(this.key)) || {}; }catch(e){}
+    applyAt("", d); setSync("", "Demo mode"); document.getElementById("demoBanner").style.display = "block"; emit();
   }
 };
 
@@ -242,25 +295,51 @@ const store = LIVE ? {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = cents => {
-  const neg = cents < 0; const v = Math.abs(cents)/100;
+  const neg = cents < 0, v = Math.abs(cents)/100;
   return (neg?"−":"") + CURRENCY + v.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
 };
 const parseAmount = s => {
-  s = String(s).trim().replace(/\s/g,"");
-  if (/^\d{1,3}(\.\d{3})*,\d{1,2}$/.test(s)) s = s.replace(/\./g,"").replace(",",".");   // 1.234,56
-  else s = s.replace(",",".");                                                            // 12,50
+  s = String(s ?? "").trim().replace(/\s/g,"").replace(/^[€$£₹]/,"");
+  if (/^\d{1,3}(\.\d{3})*,\d{1,2}$/.test(s)) s = s.replace(/\./g,"").replace(",",".");
+  else s = s.replace(",",".");
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
   const c = Math.round(parseFloat(s)*100);
   return c > 0 && c < 100000000 ? c : null;
 };
+const parseShare = s => (s === undefined || String(s).trim() === "" || /^0+([.,]0*)?$/.test(String(s).trim())) ? 0 : parseAmount(s);
 const people = () => Object.entries(state.people||{}).map(([id,p]) => ({id, ...p})).sort((a,b)=>(a.ts||0)-(b.ts||0));
 const expenses = () => Object.entries(state.expenses||{}).map(([id,e]) => ({id, ...e})).sort((a,b)=>(b.ts||0)-(a.ts||0));
 const nameOf = id => (state.people?.[id]?.name) || "Removed person";
 const initials = n => n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
-const fmtTime = ts => new Date(ts).toLocaleString(undefined,{weekday:"short", hour:"2-digit", minute:"2-digit"});
-let me = localStorage.getItem("nyesplit:me:"+GROUP) || "";
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2200); }
+const fmtTime = ts => {
+  const d = new Date(ts), now = new Date();
+  const t = d.toLocaleTimeString(undefined,{hour:"2-digit", minute:"2-digit"});
+  return d.toDateString() === now.toDateString() ? t : d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"}) + ", " + t;
+};
+const buzz = () => { try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} };
+const meKey = "nyesplit:me:" + GROUP;
+let me = localStorage.getItem(meKey) || "";
+function setMe(id){ me = id; id ? localStorage.setItem(meKey, id) : localStorage.removeItem(meKey); }
 
+function toast(msg, actLabel, act){
+  const t = $("toast"), b = $("toastAct");
+  $("toastMsg").textContent = msg;
+  b.hidden = !actLabel; b.textContent = actLabel || "";
+  b.onclick = () => { t.classList.remove("show"); act && act(); };
+  t.classList.add("show"); clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), actLabel ? 5000 : 2200);
+}
+
+/* Two-tap confirm for buttons (no pop-ups). */
+let armedKey = null;
+function armed(key){
+  if (armedKey === key){ armedKey = null; return true; }
+  armedKey = key; render();
+  setTimeout(() => { if (armedKey === key){ armedKey = null; render(); } }, 3500);
+  return false;
+}
+
+/* ---------------- maths ---------------- */
 /* Who owes what for one expense, exact to the cent.
    No split field  = equal between everyone in the group (people added later included).
    split.equal     = equal between the people ticked when it was logged.
@@ -277,19 +356,19 @@ function owedFor(e, ps, k){
   }
   const n = list.length; if (!n) return out;
   const share = Math.floor(e.amount / n), rem = e.amount - share*n;
-  // leftover cents rotate between people from one expense to the next
-  list.forEach((p, i) => out[p.id] = share + (((i - k) % n + n) % n < rem ? 1 : 0));
+  list.forEach((p, i) => out[p.id] = share + (((i - k) % n + n) % n < rem ? 1 : 0));   // leftover cents rotate
   return out;
 }
+const settleTo = e => Object.keys(e.split?.shares || {})[0];
+
 function splitLabel(e, n){
   if (e.split?.mode === "exact") return `Exact amounts · ${Object.keys(e.split.shares||{}).length} people`;
   if (e.split?.mode === "equal" && e.split.among){
     const names = Object.keys(e.split.among).filter(id => state.people[id]).map(nameOf);
-    return "Split equally · " + (names.length <= 3 ? names.join(", ") : names.length + " people");
+    return "Split between " + (names.length <= 3 ? names.join(", ") : names.length + " people");
   }
-  return `Split equally · everyone (${n})`;
+  return `Split between everyone (${n})`;
 }
-/* People who can't be removed: they paid, or are named in a custom split. */
 function involvedIds(){
   const s = new Set();
   expenses().forEach(e => {
@@ -302,17 +381,20 @@ function involvedIds(){
 
 function compute(){
   const ps = people(), n = ps.length, ex = expenses();
-  const bal = {}; ps.forEach(p => bal[p.id] = {paid:0, owes:0});
-  const owedBy = {};
-  let total = 0;
-  ex.slice().reverse().forEach((e, k) => {
+  const bal = {}; ps.forEach(p => bal[p.id] = {paid:0, owes:0, sent:0, recv:0});
+  const owedBy = {}; let total = 0, k = 0;
+  ex.slice().reverse().forEach(e => {
+    if (e.kind === "settle"){
+      if (bal[e.payer]) bal[e.payer].sent += e.amount;
+      const to = settleTo(e); if (bal[to]) bal[to].recv += e.amount;
+      owedBy[e.id] = {}; return;
+    }
     total += e.amount;
     if (bal[e.payer]) bal[e.payer].paid += e.amount;
-    owedBy[e.id] = owedFor(e, ps, k);
+    owedBy[e.id] = owedFor(e, ps, k++);
     for (const [pid, c] of Object.entries(owedBy[e.id])) if (bal[pid]) bal[pid].owes += c;
   });
-  ps.forEach(p => bal[p.id].net = bal[p.id].paid - bal[p.id].owes);
-  // settle up: largest debtor pays largest creditor
+  ps.forEach(p => { const b = bal[p.id]; b.net = b.paid - b.owes + b.sent - b.recv; });
   const cred = ps.filter(p=>bal[p.id].net>0).map(p=>({id:p.id, v:bal[p.id].net})).sort((a,b)=>b.v-a.v);
   const debt = ps.filter(p=>bal[p.id].net<0).map(p=>({id:p.id, v:-bal[p.id].net})).sort((a,b)=>b.v-a.v);
   const transfers = []; let i=0, j=0;
@@ -320,17 +402,18 @@ function compute(){
     const x = Math.min(debt[i].v, cred[j].v);
     if (x>0) transfers.push({from:debt[i].id, to:cred[j].id, amount:x});
     debt[i].v -= x; cred[j].v -= x;
-    if (!debt[i].v) i++; if (!cred[j].v) j++;
+    if (!debt[i].v) i++;
+    if (!cred[j].v) j++;
   }
   return {ps, n, ex, bal, total, transfers, owedBy};
 }
 
 /* ---------------- render ---------------- */
-let tab = "expenses", pendingDelete = null;
+let tab = "expenses", askedMe = false;
 
 function render(){
   const {ps, n, ex, bal, total, transfers, owedBy} = compute();
-  if (me && !state.people[me]) { me = ""; }
+  if (me && !state.people[me]) setMe("");
   $("sTotal").textContent = money(total);
   if (me){ $("sShare").textContent = money(bal[me].owes); $("sShareLbl").textContent = "Your share"; }
   else   { $("sShare").textContent = n || "–"; $("sShareLbl").textContent = "People in the group"; }
@@ -339,150 +422,234 @@ function render(){
           : `<button id="meBtn">Tap to pick who you are</button>`) : "";
   const mb = $("meBtn"); if (mb) mb.onclick = openMe;
 
-  /* expenses */
+  /* ----- expenses ----- */
   let h = "";
   if (!ps.length){
-    h = `<div class="card empty">Start by adding everyone who's in on the party.<br><br>
+    h = `<div class="card empty">👋 Start by adding everyone who's in on the party.<br><br>
          <button class="btn" onclick="switchTab('people')">Add people</button></div>`;
-  } else if (!ex.length){
-    h = `<div class="card empty">No expenses yet.<br>Tap <b>+ Add expense</b> to log the first one.</div>`;
   } else {
-    h = `<div class="card">` + ex.map(e => `
-      <div class="row">
-        <div class="grow" onclick="openExpense('${e.id}')">
-          <div class="title">${esc(e.desc)}</div>
-          <div class="sub">${esc(nameOf(e.payer))} paid · ${fmtTime(e.ts)}</div>
-          <div class="sub">${esc(splitLabel(e, n))}</div>
-          ${e.details ? `<div class="sub">${esc(e.details)}</div>` : ""}
-        </div>
-        <div>
-          <div class="amt">${money(e.amount)}</div>
-          ${me ? `<div class="mine">${owedBy[e.id][me] ? "your share " + money(owedBy[e.id][me]) : "not in this one"}</div>` : ""}
-          <button class="icon danger ${pendingDelete===e.id?'confirm':''}" onclick="delExpense('${e.id}')">${pendingDelete===e.id?'Tap to confirm':'Delete'}</button>
-        </div>
-      </div>`).join("") + `</div><div class="note" style="text-align:center">Tap an expense to edit it.</div>`;
+    if (me && ex.length){
+      const b = bal[me], mine = transfers.filter(t => t.from===me || t.to===me);
+      const head = b.net > 0 ? `<span class="pos">You get back ${money(b.net)}</span>`
+                 : b.net < 0 ? `<span class="neg">You owe ${money(-b.net)}</span>` : `You're all square ✅`;
+      const lines = mine.map(t => t.from===me ? `Pay ${esc(nameOf(t.to))} ${money(t.amount)}` : `${esc(nameOf(t.from))} pays you ${money(t.amount)}`).join(" · ");
+      h += `<div class="card"><div class="mecard tap" onclick="switchTab('balances')">
+              <div class="avatar">${esc(initials(nameOf(me)))}</div>
+              <div class="grow"><div class="big">${head}</div>${lines?`<div class="sub">${lines}</div>`:""}</div>
+              <div class="sub">›</div></div></div>`;
+    }
+    if (!ex.length){
+      h += `<div class="card empty">🧾 No expenses yet.<br>Tap <b>+ Add expense</b> to log the first one.</div>`;
+    } else {
+      h += `<div class="card">` + ex.map(e => {
+        if (e.kind === "settle"){
+          return `<div class="row"><div class="ico settle">🤝</div>
+            <div class="grow"><div class="title">${esc(nameOf(e.payer))} paid ${esc(nameOf(settleTo(e)))}</div>
+            <div class="sub">Settled up · ${fmtTime(e.ts)}</div></div>
+            <div><div class="amt">${money(e.amount)}</div>
+            <button class="small ${armedKey==='u'+e.id?'confirm':''}" style="margin-top:4px" onclick="undoSettle('${e.id}')">${armedKey==='u'+e.id?'Confirm':'Undo'}</button></div></div>`;
+        }
+        const mineAmt = me ? owedBy[e.id][me] : 0;
+        const by = e.by && e.by !== e.payer && state.people[e.by] ? ` · added by ${esc(nameOf(e.by))}` : "";
+        return `<div class="row tap" onclick="openExpense('${e.id}')">
+          <div class="ico">${esc(e.icon || guessIcon(e.desc))}</div>
+          <div class="grow"><div class="title">${esc(e.desc)}</div>
+            <div class="sub">${esc(nameOf(e.payer))} paid · ${fmtTime(e.ts)}${by}</div>
+            <div class="sub">${esc(splitLabel(e, n))}</div>
+            ${e.details ? `<div class="sub">📝 ${esc(e.details)}</div>` : ""}</div>
+          <div><div class="amt">${money(e.amount)}</div>
+            ${me ? `<div class="mine ${mineAmt?'inv':''}">${mineAmt ? "you: " + money(mineAmt) : "not you"}</div>` : ""}</div>
+        </div>`; }).join("") + `</div><div class="note" style="text-align:center">Tap an expense to edit or delete it.</div>`;
+    }
   }
   $("tab-expenses").innerHTML = h;
 
-  /* balances */
+  /* ----- balances ----- */
   if (!ps.length || !ex.length){
     $("tab-balances").innerHTML = `<div class="card empty">Balances appear once expenses are logged.</div>`;
   } else {
-    let b = `<div class="section">Settle up</div><div class="card">`;
-    b += transfers.length ? transfers.map(t => `
-      <div class="row"><div class="grow transfer">${esc(nameOf(t.from))}<span class="arrow">pays →</span>${esc(nameOf(t.to))}</div>
-      <div class="amt">${money(t.amount)}</div></div>`).join("")
-      : `<div class="row"><div class="grow">Everyone is square 🎉</div></div>`;
-    b += `</div><div class="section">Everyone</div><div class="card">`;
-    b += ps.map(p => { const x = bal[p.id]; return `
+    let b = `<div class="section"><span>Settle up</span>${transfers.length?`<button onclick="shareSummary()">Send to group ↗</button>`:""}</div><div class="card">`;
+    b += transfers.length ? transfers.map((t, idx) => {
+      const key = "s"+t.from+t.to;
+      return `<div class="row"><div class="grow transfer"><b>${esc(nameOf(t.from))}</b><span class="arrow">pays →</span><b>${esc(nameOf(t.to))}</b>
+        <div class="amt" style="text-align:left;margin-top:2px">${money(t.amount)}</div></div>
+        <button class="small ${armedKey===key?'confirm':'primary'}" onclick="markPaid('${t.from}','${t.to}',${t.amount})">${armedKey===key?'Confirm paid':'Mark paid'}</button></div>`; }).join("")
+      : `<div class="row"><div class="grow">🎉 Everyone is square</div></div>`;
+    b += `</div><div class="note">"Mark paid" once the money has actually been sent. It shows in the expense list and can be undone.</div>`;
+    b += `<div class="section"><span>Everyone</span></div><div class="card">`;
+    b += ps.map(p => { const x = bal[p.id], adj = x.sent - x.recv; return `
       <div class="row"><div class="avatar">${esc(initials(p.name))}</div>
         <div class="grow"><div class="title">${esc(p.name)}${p.id===me?" (you)":""}</div>
-          <div class="sub">Paid ${money(x.paid)} · Share ${money(x.owes)}</div></div>
-        <div class="amt ${x.net>0?'pos':x.net<0?'neg':''}">${x.net>0?'gets back ':x.net<0?'owes ':''}${money(Math.abs(x.net))}</div>
+          <div class="sub">Paid ${money(x.paid)} · Share ${money(x.owes)}${x.sent?` · Sent ${money(x.sent)}`:""}${x.recv?` · Received ${money(x.recv)}`:""}</div></div>
+        <div class="amt ${x.net>0?'pos':x.net<0?'neg':''}">${x.net>0?'gets back<br>':x.net<0?'owes<br>':'square'}${x.net?money(Math.abs(x.net)):""}</div>
       </div>`; }).join("");
-    b += `</div><div class="note">Each expense is split the way it was logged. Expenses split equally between "everyone" also include people added later.</div>`;
+    b += `</div><div class="note">Each expense is split the way it was logged. Expenses split between "everyone" also include people added later.</div>`;
     $("tab-balances").innerHTML = b;
   }
 
-  /* people */
+  /* ----- people ----- */
   let pp = `<div class="card" style="padding:14px">
-      <form class="inline" id="addPerson" autocomplete="off">
-        <input id="pName" maxlength="30" placeholder="Name">
-        <button class="btn" type="submit">Add</button>
+      <form id="addPerson" autocomplete="off" style="display:flex;gap:8px">
+        <input id="pName" maxlength="30" placeholder="Add a name" style="flex:1">
+        <button class="btn" type="submit" style="width:auto;padding:0 20px">Add</button>
       </form><div class="err" id="pErr"></div></div>`;
   if (ps.length){
     const inv = involvedIds();
-    pp += `<div class="card">` + ps.map(p => {
-      const paid = inv.has(p.id);
-      return `<div class="row"><div class="avatar">${esc(initials(p.name))}</div>
+    pp += `<div class="card">` + ps.map(p => `
+      <div class="row"><div class="avatar">${esc(initials(p.name))}</div>
         <div class="grow"><div class="title">${esc(p.name)}${p.id===me?" (you)":""}</div>
-        ${paid?`<div class="sub">Part of an expense, so can't be removed</div>`:""}</div>
-        ${paid?"":`<button class="icon danger ${pendingDelete===p.id?'confirm':''}" onclick="delPerson('${p.id}')">${pendingDelete===p.id?'Tap to confirm':'Remove'}</button>`}
-      </div>`; }).join("") + `</div>`;
+        ${inv.has(p.id)?`<div class="sub">Part of an expense</div>`:""}</div>
+        <button class="small" onclick="renamePerson('${p.id}')">Rename</button>
+        ${inv.has(p.id)?"":`<button class="small danger" onclick="delPerson('${p.id}')">Remove</button>`}
+      </div>`).join("") + `</div>`;
   }
-  pp += `<div class="note">Add everyone before the party. By default an expense is split equally between everyone on this list; you can pick people or exact amounts when logging it.</div>
-    <button class="btn ghost" style="margin-top:14px" onclick="shareLink()">Share this app with the group</button>`;
+  pp += `<div class="note">Add everyone before the party. Expenses are split equally between everyone by default; you can pick people or exact amounts when logging.</div>
+    <button class="btn ghost" style="margin-top:14px" onclick="shareLink()">🔗 Share this app with the group</button>
+    <div class="tip">📱 Tip: in your browser menu tap <b>Add to Home Screen</b> to open it like an app.</div>`;
   $("tab-people").innerHTML = pp;
   $("addPerson").onsubmit = addPerson;
 
   $("fab").style.display = (ps.length && tab !== "people") ? "" : "none";
+
+  if (loaded && !me && ps.length >= 2 && !askedMe && !document.querySelector(".sheet-bg.open")){ askedMe = true; setTimeout(openMe, 400); }
 }
 
 function switchTab(t){
-  tab = t; pendingDelete = null;
+  tab = t; armedKey = null;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===t));
   ["expenses","balances","people"].forEach(x => $("tab-"+x).hidden = x!==t);
   render(); window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
-/* ---------------- actions ---------------- */
+/* ---------------- people actions ---------------- */
 async function addPerson(ev){
   ev.preventDefault();
   const name = $("pName").value.trim().replace(/\s+/g," ");
   if (!name) return;
   if (people().some(p => p.name.toLowerCase() === name.toLowerCase())){ $("pErr").textContent = "That name is already on the list."; return; }
-  try{ await store.put("people/"+newId(), {name, ts:Date.now()}); toast(name+" added"); $("pName")?.focus(); }
+  try{ await store.put("people/"+newId(), {name, ts:Date.now()}); buzz(); toast(name + " added"); $("pName")?.focus(); }
   catch(e){ $("pErr").textContent = e.message; }
 }
-
-function armDelete(id){
-  if (pendingDelete === id) return true;
-  pendingDelete = id; render();
-  setTimeout(()=>{ if (pendingDelete===id){ pendingDelete=null; render(); } }, 3500);
-  return false;
+async function renamePerson(id){
+  const p = state.people[id]; if (!p) return;
+  const name = (prompt("Rename " + p.name + " to:", p.name) || "").trim().replace(/\s+/g," ").slice(0,30);
+  if (!name || name === p.name) return;
+  if (people().some(q => q.id !== id && q.name.toLowerCase() === name.toLowerCase())) return toast("That name is already on the list.");
+  try{ await store.put("people/"+id, {...p, name}); toast("Renamed to " + name); } catch(e){ toast(e.message); }
 }
 async function delPerson(id){
-  if (!armDelete(id)) return;
-  pendingDelete = null;
-  if (involvedIds().has(id)){ toast("They're part of an expense – edit or delete it first"); render(); return; }
-  try{ await store.del("people/"+id); if (me===id){ me=""; localStorage.removeItem("nyesplit:me:"+GROUP);} toast("Removed"); }
-  catch(e){ toast(e.message); }
-}
-async function delExpense(id){
-  if (!armDelete(id)) return;
-  pendingDelete = null;
-  try{ await store.del("expenses/"+id); toast("Expense deleted"); } catch(e){ toast(e.message); }
+  if (involvedIds().has(id)) return toast("They're part of an expense – edit or delete it first");
+  const rec = state.people[id];
+  try{
+    await store.del("people/"+id); if (me===id) setMe("");
+    toast(rec.name + " removed", "Undo", () => store.put("people/"+id, rec).catch(e => toast(e.message)));
+  }catch(e){ toast(e.message); }
 }
 
-let editing = null;
+/* ---------------- settle actions ---------------- */
+async function markPaid(from, to, amount){
+  if (!armed("s"+from+to)) return;
+  const rec = {desc:"Settle up", amount, payer:from, kind:"settle", split:{mode:"exact", shares:{[to]:amount}}, ts:Date.now()};
+  if (me) rec.by = me;
+  try{ await store.put("expenses/"+newId(), rec); buzz(); toast(`${nameOf(from)} → ${nameOf(to)} marked as paid`); }
+  catch(e){ toast(e.message); }
+}
+async function undoSettle(id){
+  if (!armed("u"+id)) return;
+  const rec = state.expenses[id];
+  try{ await store.del("expenses/"+id); toast("Payment undone", "Redo", () => store.put("expenses/"+id, rec).catch(e => toast(e.message))); }
+  catch(e){ toast(e.message); }
+}
+async function shareSummary(){
+  const {total, transfers, n} = compute();
+  const text = `31st Night Split 🎉\nTotal spent: ${money(total)} · ${n} people\n\nSettle up:\n` +
+    (transfers.length ? transfers.map(t => `• ${nameOf(t.from)} pays ${nameOf(t.to)} ${money(t.amount)}`).join("\n") : "Everyone is square 🎉") +
+    `\n\nDetails: ${location.href}`;
+  try{
+    if (navigator.share) await navigator.share({text});
+    else { await navigator.clipboard.writeText(text); toast("Summary copied – paste it in the group"); }
+  }catch(e){}
+}
+async function shareLink(){
+  const url = location.href;   // keeps the #key, which is the group's access key
+  try{
+    if (navigator.share) await navigator.share({title:"31st Night Split", text:"Log what you spend for the 31st here:", url});
+    else { await navigator.clipboard.writeText(url); toast("Link copied"); }
+  }catch(e){}
+}
+
+/* ---------------- expense sheet ---------------- */
+let editing = null, splitMode = "equal", sel = new Set(), exactVals = {}, formIcon = OTHER_ICON, iconManual = false, splitPeopleKey = "";
+$("curSym").textContent = CURRENCY;
+
+function renderCats(){
+  $("cats").innerHTML = CATALOG.map((c, i) =>
+    `<button type="button" class="cat ${c.ico===formIcon?'on':''}" data-i="${i}"><i>${c.ico}</i>${c.label}</button>`).join("");
+  $("cats").querySelectorAll(".cat").forEach(b => b.onclick = () => {
+    const c = CATALOG[b.dataset.i]; formIcon = c.ico; iconManual = true;
+    const d = $("fDesc").value.trim();
+    if (!d || CATALOG.some(x => x.label === d)) $("fDesc").value = c.label === "Other" ? "" : c.label;
+    $("descIco").textContent = formIcon; renderCats();
+    if (!$("fDesc").value) $("fDesc").focus();
+  });
+  $("descIco").textContent = formIcon;
+}
+$("fDesc").addEventListener("input", () => {
+  if (iconManual) return;
+  const g = guessIcon($("fDesc").value);
+  if (g !== formIcon){ formIcon = g; renderCats(); }
+});
+
 function openExpense(id){
   const ps = people(); if (!ps.length) return switchTab("people");
   editing = id || null;
   const e = id ? state.expenses[id] : null;
   $("expTitle").textContent = e ? "Edit expense" : "Add expense";
-  $("expSplitNote").textContent = "";
-  splitMode = e?.split?.mode === "exact" ? "exact" : "equal";
-  sel = new Set(e?.split?.mode === "equal" && e.split.among
-        ? Object.keys(e.split.among).filter(id => state.people[id]) : ps.map(p => p.id));
-  exactVals = {};
-  if (e?.split?.mode === "exact") for (const [pid, c] of Object.entries(e.split.shares||{})) exactVals[pid] = (c/100).toFixed(2);
-  renderSplit();
+  $("expDelete").hidden = !e;
   $("fDesc").value = e?.desc || "";
   $("fAmount").value = e ? (e.amount/100).toFixed(2) : "";
   $("fDetails").value = e?.details || "";
-  $("fPayer").innerHTML = `<option value="">Choose…</option>` + ps.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-  $("fPayer").value = e?.payer || me || "";
+  formIcon = e ? (e.icon || guessIcon(e.desc)) : OTHER_ICON;
+  iconManual = !!(e?.icon && e.icon !== guessIcon(e.desc));
+  renderCats(); $("cats").scrollLeft = 0;
+  fillPayer(ps, e?.payer || me || "");
+  splitMode = e?.split?.mode === "exact" ? "exact" : "equal";
+  sel = new Set(e?.split?.mode === "equal" && e.split.among
+        ? Object.keys(e.split.among).filter(pid => state.people[pid]) : ps.map(p => p.id));
+  exactVals = {};
+  if (e?.split?.mode === "exact") for (const [pid, c] of Object.entries(e.split.shares||{})) exactVals[pid] = (c/100).toFixed(2);
+  renderSplit();
   $("expErr").textContent = "";
-  updateSplitSum();
+  $("expSave").disabled = false; $("expSave").textContent = "Save";
   $("expSheet").classList.add("open");
-  if (!e) setTimeout(()=>$("fDesc").focus(), 60);
+  $("expSheet").querySelector(".sheet").scrollTop = 0;
+  if (!e) setTimeout(() => $("fAmount").focus(), 80);
 }
-let splitMode = "equal", sel = new Set(), exactVals = {};
-const parseShare = s => (s === undefined || String(s).trim() === "" || /^0+([.,]0*)?$/.test(String(s).trim())) ? 0 : parseAmount(s);
+function fillPayer(ps, val){
+  $("fPayer").innerHTML = `<option value="">Choose…</option>` + ps.map(p => `<option value="${p.id}">${esc(p.name)}${p.id===me?" (you)":""}</option>`).join("");
+  $("fPayer").value = state.people[val] ? val : "";
+}
+function closeExpense(){ $("expSheet").classList.remove("open"); editing = null; }
+$("fab").onclick = () => openExpense();
+$("expCancel").onclick = closeExpense;
+$("expSheet").onclick = e => { if (e.target.id==="expSheet") closeExpense(); };
+$("expDelete").onclick = async () => {
+  const id = editing, rec = state.expenses[id]; if (!rec) return;
+  closeExpense();
+  try{ await store.del("expenses/"+id); toast(`"${rec.desc}" deleted`, "Undo", () => store.put("expenses/"+id, rec).catch(e => toast(e.message))); }
+  catch(e){ toast(e.message); }
+};
 
-let splitPeopleKey = "";
-/* Someone joined or left while the sheet is open: redraw the split list so what you see is what gets saved. */
+/* Someone joined or left while the sheet is open: redraw so what you see is what gets saved. */
 function refreshSplitIfPeopleChanged(){
   if (!$("expSheet").classList.contains("open")) return;
   const ps = people();
   if (ps.map(p => p.id).join() === splitPeopleKey) return;
   const boxes = [...$("splitBox").querySelectorAll("input[type=checkbox]")];
-  if (boxes.length && boxes.every(c => c.checked)) ps.forEach(p => sel.add(p.id));   // "everyone" stays everyone
+  if (boxes.length && boxes.every(c => c.checked)) ps.forEach(p => sel.add(p.id));
   sel.forEach(id => { if (!state.people[id]) sel.delete(id); });
-  const pv = $("fPayer").value;
-  $("fPayer").innerHTML = `<option value="">Choose…</option>` + ps.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-  $("fPayer").value = state.people[pv] ? pv : "";
+  fillPayer(ps, $("fPayer").value);
   renderSplit();
 }
 listeners.push(refreshSplitIfPeopleChanged);
@@ -497,11 +664,11 @@ function renderSplit(){
     h = `<div class="split-head"><span>Who's in on this?</span>
          <button type="button" id="selAll">${all ? "Untick all" : "Tick everyone"}</button></div>` +
       ps.map(p => `<label class="split-row"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?"checked":""}>
-        <span class="nm">${esc(p.name)}</span><span class="pv" data-pv="${p.id}"></span></label>`).join("");
+        <span class="nm">${esc(p.name)}${p.id===me?" (you)":""}</span><span class="pv" data-pv="${p.id}"></span></label>`).join("");
   } else {
     h = `<div class="split-head"><span>How much does each person owe?</span>
          <button type="button" id="fillRest">Split the rest equally</button></div>` +
-      ps.map(p => `<div class="split-row"><span class="nm">${esc(p.name)}</span>
+      ps.map(p => `<div class="split-row"><span class="nm">${esc(p.name)}${p.id===me?" (you)":""}</span>
         <input class="ex" inputmode="decimal" placeholder="0.00" data-id="${p.id}" value="${esc(exactVals[p.id]||"")}"></div>`).join("");
   }
   $("splitBox").innerHTML = h;
@@ -513,8 +680,6 @@ function renderSplit(){
   const fr = $("fillRest"); if (fr) fr.onclick = fillRest;
   updateSplitSum();
 }
-
-/* Shares the amount not yet assigned equally between the people with no amount yet. */
 function fillRest(){
   const amount = parseAmount($("fAmount").value);
   if (amount === null){ $("expErr").textContent = "Enter the total amount first."; return; }
@@ -531,7 +696,6 @@ function fillRest(){
   empty.forEach(p => { exactVals[p.id] = ((share + (rem-- > 0 ? 1 : 0))/100).toFixed(2); });
   $("expErr").textContent = ""; renderSplit();
 }
-
 function updateSplitSum(){
   const amount = parseAmount($("fAmount").value) || 0, ps = people(), out = $("splitSum");
   if (splitMode === "equal"){
@@ -539,8 +703,7 @@ function updateSplitSum(){
     ps.forEach(p => { const s = $("splitBox").querySelector(`[data-pv="${p.id}"]`);
       if (s) s.textContent = sel.has(p.id) && amount ? money(Math.round(amount / n)) : ""; });
     out.className = "sum " + (n ? "ok" : "bad");
-    out.textContent = n ? `${n} of ${ps.length} people · ${amount ? money(Math.round(amount/n)) + " each" : "equal shares"}`
-                        : "Tick at least one person.";
+    out.textContent = n ? `${n} of ${ps.length} people · ${amount ? money(Math.round(amount/n)) + " each" : "equal shares"}` : "Tick at least one person.";
   } else {
     let sum = 0, bad = false;
     ps.forEach(p => { const c = parseShare(exactVals[p.id]); if (c === null) bad = true; else sum += c; });
@@ -554,65 +717,55 @@ function updateSplitSum(){
 document.querySelectorAll("#splitSeg button").forEach(b => b.onclick = () => { splitMode = b.dataset.m; $("expErr").textContent = ""; renderSplit(); });
 $("fAmount").addEventListener("input", updateSplitSum);
 
-function closeExpense(){ $("expSheet").classList.remove("open"); editing = null; }
-$("fab").onclick = () => openExpense();
-$("expCancel").onclick = closeExpense;
-$("expSheet").onclick = e => { if (e.target.id==="expSheet") closeExpense(); };
 $("expForm").onsubmit = async ev => {
   ev.preventDefault();
-  const desc = $("fDesc").value.trim(), amount = parseAmount($("fAmount").value), payer = $("fPayer").value;
-  if (!desc) return $("expErr").textContent = "Add a short description.";
-  if (amount === null) return $("expErr").textContent = "Enter a valid amount, e.g. 24.50";
-  if (!payer) return $("expErr").textContent = "Choose who paid.";
+  const err = m => { $("expErr").textContent = m; };
+  const amount = parseAmount($("fAmount").value), desc = $("fDesc").value.trim(), payer = $("fPayer").value;
+  if (amount === null) return err("Enter a valid amount, e.g. 24.50");
+  if (!desc) return err("Add a short description (or tap an item above).");
+  if (!payer) return err("Choose who paid.");
   const ps = people();
   let split = null;
   if (splitMode === "equal"){
     const chosen = ps.filter(p => sel.has(p.id));
-    if (!chosen.length) return $("expErr").textContent = "Tick at least one person to split with.";
-    // "everyone" = every box the user could see is ticked (someone added meanwhile stays included)
+    if (!chosen.length) return err("Tick at least one person to split with.");
     const everyone = [...$("splitBox").querySelectorAll("input[type=checkbox]")].every(c => c.checked);
     if (!everyone) split = {mode:"equal", among: Object.fromEntries(chosen.map(p => [p.id, true]))};
   } else {
     const shares = {}; let sum = 0;
     for (const p of ps){
       const c = parseShare(exactVals[p.id]);
-      if (c === null) return $("expErr").textContent = `Check the amount for ${p.name}.`;
+      if (c === null) return err(`Check the amount for ${p.name}.`);
       if (c > 0){ shares[p.id] = c; sum += c; }
     }
-    if (!sum) return $("expErr").textContent = "Enter at least one person's amount.";
-    if (sum !== amount) return $("expErr").textContent = `The amounts add up to ${money(sum)}, but the expense is ${money(amount)}.`;
+    if (!sum) return err("Enter at least one person's amount.");
+    if (sum !== amount) return err(`The amounts add up to ${money(sum)}, but the expense is ${money(amount)}.`);
     split = {mode:"exact", shares};
   }
   const old = editing ? state.expenses[editing] : null;
-  const rec = {desc, amount, payer, details: $("fDetails").value.trim(), ts: old?.ts || Date.now()};
+  const rec = {desc, amount, payer, icon: formIcon, details: $("fDetails").value.trim(), ts: old?.ts || Date.now()};
   if (split) rec.split = split;
-  $("expSave").disabled = true;
+  const by = old?.by || me; if (by) rec.by = by;
+  $("expSave").disabled = true; $("expSave").textContent = "Saving…";
   try{
     await store.put("expenses/"+(editing || newId()), rec);
-    if (!me){ me = payer; localStorage.setItem("nyesplit:me:"+GROUP, me); }
-    closeExpense(); toast(old ? "Expense updated" : "Expense added"); if (tab!=="expenses") switchTab("expenses");
-  }catch(e){ $("expErr").textContent = e.message + " – check your connection and try again."; }
-  finally{ $("expSave").disabled = false; }
+    if (!me) setMe(payer);
+    buzz(); closeExpense(); toast(old ? "Expense updated" : `${rec.icon} ${desc} · ${money(amount)} added`);
+    if (tab !== "expenses") switchTab("expenses");
+  }catch(e){ err(e.message + " – check your connection and try again."); }
+  finally{ $("expSave").disabled = false; $("expSave").textContent = "Save"; }
 };
 
+/* ---------------- who are you ---------------- */
 function openMe(){
   $("meChips").innerHTML = people().map(p => `<button class="chip ${p.id===me?'on':''}" data-id="${p.id}">${esc(p.name)}</button>`).join("");
-  $("meChips").querySelectorAll(".chip").forEach(c => c.onclick = () => {
-    me = c.dataset.id; localStorage.setItem("nyesplit:me:"+GROUP, me); $("meSheet").classList.remove("open"); render();
-  });
+  $("meChips").querySelectorAll(".chip").forEach(c => c.onclick = () => { setMe(c.dataset.id); $("meSheet").classList.remove("open"); buzz(); render(); });
   $("meSheet").classList.add("open");
 }
 $("meClose").onclick = () => $("meSheet").classList.remove("open");
 $("meSheet").onclick = e => { if (e.target.id==="meSheet") $("meSheet").classList.remove("open"); };
 
-async function shareLink(){
-  const url = location.href;   // keep the #key, it is the group's access key
-  try{
-    if (navigator.share) await navigator.share({title:"31st Night Split", text:"Log what you spend for the 31st here:", url});
-    else { await navigator.clipboard.writeText(url); toast("Link copied"); }
-  }catch(e){}
-}
-
+/* ---------------- start ---------------- */
 listeners.push(render);
 if (LIVE && GROUP_KEY.length < 20){
   document.body.innerHTML = `<div class="wrap" style="padding-top:40px"><div class="card empty">
