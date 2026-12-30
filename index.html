@@ -471,8 +471,25 @@ function openExpense(id){
 let splitMode = "equal", sel = new Set(), exactVals = {};
 const parseShare = s => (s === undefined || String(s).trim() === "" || /^0+([.,]0*)?$/.test(String(s).trim())) ? 0 : parseAmount(s);
 
+let splitPeopleKey = "";
+/* Someone joined or left while the sheet is open: redraw the split list so what you see is what gets saved. */
+function refreshSplitIfPeopleChanged(){
+  if (!$("expSheet").classList.contains("open")) return;
+  const ps = people();
+  if (ps.map(p => p.id).join() === splitPeopleKey) return;
+  const boxes = [...$("splitBox").querySelectorAll("input[type=checkbox]")];
+  if (boxes.length && boxes.every(c => c.checked)) ps.forEach(p => sel.add(p.id));   // "everyone" stays everyone
+  sel.forEach(id => { if (!state.people[id]) sel.delete(id); });
+  const pv = $("fPayer").value;
+  $("fPayer").innerHTML = `<option value="">Choose…</option>` + ps.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  $("fPayer").value = state.people[pv] ? pv : "";
+  renderSplit();
+}
+listeners.push(refreshSplitIfPeopleChanged);
+
 function renderSplit(){
   const ps = people();
+  splitPeopleKey = ps.map(p => p.id).join();
   document.querySelectorAll("#splitSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === splitMode));
   let h = "";
   if (splitMode === "equal"){
