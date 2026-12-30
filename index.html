@@ -502,7 +502,12 @@ function fillRest(){
   const amount = parseAmount($("fAmount").value);
   if (amount === null){ $("expErr").textContent = "Enter the total amount first."; return; }
   const ps = people(); let used = 0; const empty = [];
-  for (const p of ps){ const c = parseShare(exactVals[p.id]); if (c) used += c; else empty.push(p); }
+  for (const p of ps){
+    if (!String(exactVals[p.id] ?? "").trim()){ empty.push(p); continue; }   // only blank boxes get filled; a typed 0 stays 0
+    const c = parseShare(exactVals[p.id]);
+    if (c === null){ $("expErr").textContent = `Check the amount for ${p.name}.`; return; }
+    used += c;
+  }
   const rest = amount - used;
   if (rest <= 0 || !empty.length){ $("expErr").textContent = rest < 0 ? "The amounts are already more than the total." : "Nothing left to split."; return; }
   const share = Math.floor(rest / empty.length); let rem = rest - share*empty.length;
@@ -547,7 +552,9 @@ $("expForm").onsubmit = async ev => {
   if (splitMode === "equal"){
     const chosen = ps.filter(p => sel.has(p.id));
     if (!chosen.length) return $("expErr").textContent = "Tick at least one person to split with.";
-    if (chosen.length < ps.length) split = {mode:"equal", among: Object.fromEntries(chosen.map(p => [p.id, true]))};
+    // "everyone" = every box the user could see is ticked (someone added meanwhile stays included)
+    const everyone = [...$("splitBox").querySelectorAll("input[type=checkbox]")].every(c => c.checked);
+    if (!everyone) split = {mode:"equal", among: Object.fromEntries(chosen.map(p => [p.id, true]))};
   } else {
     const shares = {}; let sum = 0;
     for (const p of ps){
